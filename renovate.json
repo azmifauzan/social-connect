@@ -19,6 +19,18 @@
       "groupName": "eslint",
       "enabled": false,
       "matchPackageNames": ["/eslint/"]
+    },
+    {
+      "description": "The alloy crates share types, so a build needs them all on the same release.",
+      "matchManagers": ["cargo"],
+      "matchPackageNames": ["/^alloy/"],
+      "groupName": "alloy"
+    },
+    {
+      "description": "metrics-exporter-prometheus records the metrics of one metrics release, so the two move together.",
+      "matchManagers": ["cargo"],
+      "matchPackageNames": ["metrics", "metrics-exporter-prometheus"],
+      "groupName": "metrics"
     }
   ],
   "commitMessagePrefix": "deps:",
