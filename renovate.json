@@ -43,6 +43,16 @@
     },
     {
       "description": [
+        "bincode 3.0.0 holds only a compile error, as the crate is unmaintained (RUSTSEC-2025-0141).",
+        "Leaving bincode 1 takes code changes: the key shares and public keys the services read are bincode 1 encodings."
+      ],
+      "matchManagers": ["cargo"],
+      "matchPackageNames": ["bincode"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": [
         "The Rust version is set in rust-toolchain.toml and in both Rust Dockerfiles, and all three must name the same release. A branch waits until all three have the update.",
         "Digest updates of the image stay out of the group, as they touch only the Dockerfiles."
       ],
