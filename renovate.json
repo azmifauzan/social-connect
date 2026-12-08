@@ -59,6 +59,21 @@
       "minimumReleaseAge": null
     }
   ],
+  "lockFileMaintenance": {
+    "description": [
+      "Crates that only Cargo.lock names get no update of their own, so refresh the whole lock file once a month.",
+      "A refresh has no release timestamp, so a minimumReleaseAge would keep its stability check pending forever: Renovate lifts that only for a lock file without git sources, and threshold-bls is one. Cargo checks the age instead, see the cargo config."
+    ],
+    "enabled": true,
+    "commitMessageAction": "refresh lock files",
+    "minimumReleaseAge": null,
+    "schedule": ["* * 1 * *"]
+  },
+  "cargo": {
+    "description": "Renovate passes 7 days to cargo as CARGO_REGISTRY_GLOBAL_MIN_PUBLISH_AGE, which Rust 1.100.0 and later enforce, so cargo refuses younger crates, transitive ones included. A crate PR whose own release is younger passes its smaller minimumReleaseAge instead.",
+    "minimumReleaseAgePackageManagerSync": true,
+    "minimumReleaseAgePackageManager": "7 days"
+  },
   "commitMessagePrefix": "deps:",
   "commitMessageAction": "update",
   "prConcurrentLimit": 8,
