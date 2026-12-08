@@ -138,9 +138,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: dtolnay/rust-toolchain@1.100.0
-        with:
-          components: rustfmt, clippy
+      # Installs the toolchain and components that rust-toolchain.toml names.
+      - run: rustup toolchain install
 
       - uses: extractions/setup-just@v2
 
