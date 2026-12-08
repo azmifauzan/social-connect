@@ -31,6 +31,15 @@
       "matchManagers": ["cargo"],
       "matchPackageNames": ["metrics", "metrics-exporter-prometheus"],
       "groupName": "metrics"
+    },
+    {
+      "description": [
+        "threshold-bls is the signing code, so it stays on its reviewed revision until someone moves it by hand.",
+        "It takes a rand_core 0.6 RNG, so rand_core and rand_chacha move with it. Renovate names a git dependency by its URL, so the rule matches dependency names."
+      ],
+      "matchManagers": ["cargo"],
+      "matchDepNames": ["threshold-bls", "rand_core", "rand_chacha"],
+      "enabled": false
     }
   ],
   "commitMessagePrefix": "deps:",
