@@ -163,15 +163,16 @@ just build          # debug build
 just build-release  # release build (LTO + strip)
 just run-e2e-signer # start local signer with mock keys against Celo Sepolia
 just test-e2e       # run the PNP suite in `e2e/` against the local signer
+just check-rust-version # fail if a Rust Dockerfile builds with another Rust version than rust-toolchain.toml
 ```
 
-The default `just` target runs: check, fmt-check, clippy, check-tls, check-combiner-deps, test.
+The default `just` target runs: check, fmt-check, clippy, check-tls, check-combiner-deps, check-rust-version, test.
 
 ### Docker
 
-`dockerfiles/Dockerfile-signer-rs` — multi-stage build (`rust:1.100.0-trixie` → `debian:trixie-slim`), runs as `nobody`.
+`dockerfiles/Dockerfile-signer-rs` — multi-stage build (`rust:<version>-trixie` → `debian:trixie-slim`), runs as `nobody`.
 
-Both base images are pinned by digest. The build stage does not read `rust-toolchain.toml`, so the Rust version is set in two places: bump `rust-toolchain.toml` and the `rust:` tag and digest in the Dockerfile together. Keep both stages on the same Debian release, because a binary built on a newer release needs a newer glibc than an older runtime image has. Get a digest with `docker buildx imagetools inspect <image>:<tag>`.
+Both base images are pinned by digest. CI installs the toolchain that `rust-toolchain.toml` names, but the build stage does not read that file, so the Rust version is set in three places: `rust-toolchain.toml` and the `rust:` tag and digest in both Rust Dockerfiles. Renovate moves all three in one PR, and `just check-rust-version` fails when they differ. Bump all three together by hand. Keep both stages on the same Debian release, because a binary built on a newer release needs a newer glibc than an older runtime image has. Get a digest with `docker buildx imagetools inspect <image>:<tag>`.
 
 ### Parity with the TS signer
 
@@ -200,7 +201,7 @@ A combiner uses Rust and TS signers side by side, so a request the combiner forw
 - Assert the exact error or the whole response body, not `is_err()` or the status alone. A test that only checks for failure keeps passing when a new check fails first.
 - To test a database failure, break a real SQLite file from a second connection (see `database_failures_return_the_ts_error_strings`); do not fake the request service.
 - Tests that read a counter compare its value before and after. They are exact under `cargo nextest`, which runs each test in its own process; under plain `cargo test` all tests share one metrics recorder.
-- `tests/data/bls_vectors.json` holds what the TS signer's BLS library answers. Do not edit it by hand; regenerate it with `node rust/signer/tests/data/generate_bls_vectors.js`. A change to the `threshold-bls` pin must keep `signatures_equal_the_ts_library` and `edge_inputs_are_answered_as_by_the_ts_library` passing; the one known difference is named in the second test.
+- `tests/data/bls_vectors.json` holds what the TS signer's BLS library answers. Do not edit it by hand; regenerate it with `node rust/signer/tests/data/generate_bls_vectors.js`. A change to the `threshold-bls` pin must keep `signatures_equal_the_ts_library` and `edge_inputs_are_answered_as_by_the_ts_library` passing; the one known difference is named in the second test. Renovate never updates `threshold-bls`, nor `rand_core` and `rand_chacha`, because `threshold-bls` takes their RNG; move them by hand.
 - `rust/common/tests/data/wallet_key_vectors.json` holds wallet-key signatures made by `@celo/utils` and by viem, and what the TS services answer for each. Do not edit it by hand; regenerate it with `node rust/common/tests/data/generate_wallet_key_vectors.js`. The wallet-key hash counts the body length in UTF-16 code units, as `@celo/utils` does, not in bytes as EIP-191 says.
 - Make sure linting and tests pass, add common tasks to the justfile
 
@@ -265,7 +266,7 @@ just test-e2e-combiner <url> <version>           # TS end-to-end suite against t
 
 ### Docker
 
-`dockerfiles/Dockerfile-combiner-rs` is built like the signer's image: multi-stage (`rust:1.100.0-trixie` → `debian:trixie-slim`), both base images pinned by digest, runs as `nobody`. The signer's rules for bumping the Rust version apply to it as well.
+`dockerfiles/Dockerfile-combiner-rs` is built like the signer's image: multi-stage (`rust:<version>-trixie` → `debian:trixie-slim`), both base images pinned by digest, runs as `nobody`. The signer's rules for bumping the Rust version apply to it as well.
 
 ### Parity with the TS combiner
 
